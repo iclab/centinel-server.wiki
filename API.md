@@ -9,7 +9,7 @@
 * Get the latest recommended version of Centinel
 
 ```
-➜  ~  curl -i http://127.0.0.1:5000/version
+➜  ~  curl -i http://127.0.0.1:8082/version
 
 HTTP/1.0 200 OK
 Content-Type: application/json
@@ -29,7 +29,7 @@ Date: Tue, 02 Sep 2014 03:00:42 GMT
 * Ex - `username: foo` and `password: bar`
 
 ```
-➜  ~  curl -i -H "Content-Type: application/json" -X POST -d '{"username":"foo", "password":"bar"}' http://127.0.0.1:5000/register
+➜  ~  curl -i -H "Content-Type: application/json" -X POST -d '{"username":"foo", "password":"bar"}' http://127.0.0.1:8082/register
 
 HTTP/1.0 201 CREATED
 Content-Type: application/json
@@ -45,7 +45,7 @@ Date: Tue, 02 Sep 2014 03:01:59 GMT
 * Creating the same user again
 
 ```
-➜  ~  curl -i -H "Content-Type: application/json" -X POST -d '{"username":"foo", "password":"bar"}' http://127.0.0.1:5000/register
+➜  ~  curl -i -H "Content-Type: application/json" -X POST -d '{"username":"foo", "password":"bar"}' http://127.0.0.1:8082/register
 
 HTTP/1.0 400 BAD REQUEST
 Content-Type: application/json
@@ -65,7 +65,7 @@ Date: Tue, 02 Sep 2014 03:02:25 GMT
 * Requires authentication
 
 ```
-➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:5000/results
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/results
 
 Content-Type: application/json
 Content-Length: 1136659
@@ -89,7 +89,7 @@ Date: Tue, 02 Sep 2014 03:05:53 GMT
 * Requires authentication
 
 ```
-➜  ~  curl -i -u foo:bar -0 -X POST -F files='{"result": {"status": "success"}}' http://127.0.0.1:5000/results
+➜  ~  curl -i -u foo:bar -0 -X POST -F files='{"result": {"status": "success"}}' http://127.0.0.1:8082/results
 
 HTTP/1.0 201 CREATED
 Content-Type: application/json
@@ -110,7 +110,7 @@ Date: Tue, 02 Sep 2014 03:40:52 GMT
 * Requires authentication
 
 ```
-➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:5000/experiments
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/experiments
 
 HTTP/1.0 200 OK
 Content-Type: application/json
@@ -132,7 +132,7 @@ Date: Tue, 02 Sep 2014 03:15:12 GMT
 * Requires authentication
 
 ```
-➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:5000/experiments/http_request
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/experiments/http_request
 
 HTTP/1.0 200 OK
 Content-Length: 549
@@ -174,7 +174,7 @@ class HTTPRequestExperiment(Experiment):
 * Download all client names
 * Requires authentication
 ```
-➜  ~  curl -u foo:bar -i http://127.0.0.1:5000/clients
+➜  ~  curl -u foo:bar -i http://127.0.0.1:8082/clients
 
 HTTP/1.0 200 OK
 Content-Type: application/json
