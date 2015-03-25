@@ -132,7 +132,7 @@ Date: Tue, 01 Mar 2015 03:00:00 GMT
 * Requires authentication
 
 ```
-➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/experiments/http_request
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/experiments/http_request.py
 
 HTTP/1.0 200 OK
 Content-Length: 549
@@ -246,7 +246,7 @@ Date: Tue, 01 Mar 2015 03:00:00 GMT
 * Get all clients' full information
 * Requires admin-level authentication
 ```
-➜  ~  curl -u admin:password -i http://127.0.0.1:8082/clients
+➜  ~  curl -u admin:password -i http://127.0.0.1:8082/client_details
 
 HTTP/1.0 200 OK
 Content-Type: application/json
