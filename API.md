@@ -1,7 +1,7 @@
-# Centinel server spec
+# Centinel server API specification
 
-* version: 0.0.1
-* author: gsathya
+* version: 0.1.0
+* date: March 25, 2015
 
 ## Version
 ### `GET /version`
@@ -15,7 +15,7 @@ HTTP/1.0 200 OK
 Content-Type: application/json
 Content-Length: 20
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:00:42 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
   "version": 1.1
@@ -35,7 +35,7 @@ HTTP/1.0 201 CREATED
 Content-Type: application/json
 Content-Length: 25
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:01:59 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
   "status": "success"
@@ -51,7 +51,7 @@ HTTP/1.0 400 BAD REQUEST
 Content-Type: application/json
 Content-Length: 28
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:02:25 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
   "error": "Bad request"
@@ -95,7 +95,7 @@ HTTP/1.0 201 CREATED
 Content-Type: application/json
 Content-Length: 28
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:40:52 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
   "status": "success"
@@ -106,7 +106,7 @@ Date: Tue, 02 Sep 2014 03:40:52 GMT
 ## Experiments
 ### `GET /experiments`
 
-* Get names of experiment files in the server
+* Get names and file content hash values of experiment files on the server
 * Requires authentication
 
 ```
@@ -116,13 +116,13 @@ HTTP/1.0 200 OK
 Content-Type: application/json
 Content-Length: 65
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:15:12 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
-  "experiments": [
-    "tcp_connect",
-    "http_request"
-  ]
+  "experiments": {
+    "baseline.py": "STF2udEp3WyQk9fYnr3reQ==",
+    "scheduler.info": "mZFLkyvTelC5g8XnyQrpOw=="
+  }
 }
 ```
 
@@ -142,7 +142,7 @@ Cache-Control: public, max-age=43200
 Expires: Tue, 02 Sep 2014 15:16:50 GMT
 ETag: "flask-1409627694.0-549-267654249"
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:16:50 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 import centinel.primitives.http as http
 
@@ -167,25 +167,201 @@ class HTTPRequestExperiment(Experiment):
         self.results.append(result)
 ```        
 
+### `GET /input_files`
 
+* Get names and file content hash values of experiment input files on the server
+* Requires authentication
+
+```
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/input_files
+
+HTTP/1.0 200 OK
+Content-Type: application/json
+Content-Length: 65
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "inputs": {
+    "world.txt": "BdkuwYAd3kf-whlsPmpCLw=="
+  }
+}
+```
+
+### `GET /input_files/<input_file>`
+
+* Download `<input_file>` file
+* Requires authentication
+
+```
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/input_files/world.txt
+
+HTTP/1.0 200 OK
+Content-Length: 549
+Content-Type: text/x-python; charset=utf-8
+Last-Modified: Tue, 02 Sep 2014 03:14:54 GMT
+Cache-Control: public, max-age=43200
+Expires: Tue, 02 Sep 2014 15:16:50 GMT
+ETag: "flask-1409627694.0-549-267654249"
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+url,rank
+google.com,1
+facebook.com,2
+youtube.com,3
+baidu.com,4
+yahoo.com,5
+```        
 ## Clients
 ### `GET /clients`
 
-* Download all client names
-* Requires authentication
+* Get all clients' basic information (country, AS info, and date last seen)
+
 ```
-➜  ~  curl -u foo:bar -i http://127.0.0.1:8082/clients
+➜  ~  curl -i http://127.0.0.1:8082/clients
 
 HTTP/1.0 200 OK
 Content-Type: application/json
 Content-Length: 77
 Server: Werkzeug/0.9.6 Python/2.7.5
-Date: Tue, 02 Sep 2014 03:44:24 GMT
+Date: Tue, 01 Mar 2015 03:00:00 GMT
 
 {
   "clients": [
-    "d65ab701-2bb3-440f-b12d-b80a508413c1",
-    "foo"
+    {
+      "as_owner": "Some AS Inc.",
+      "asn": 12345,
+      "country": "US",
+      "is_vpn": true,
+      "last_seen": "2015-01-01",
+      "num": 0
+    }
   ]
+}
+```
+
+### `GET /client_details`
+
+* Get all clients' full information
+* Requires admin-level authentication
+```
+➜  ~  curl -u admin:password -i http://127.0.0.1:8082/clients
+
+HTTP/1.0 200 OK
+Content-Type: application/json
+Content-Length: 77
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "clients": [
+    {
+      "country": "US",
+      "date_given_consent": "Thu, 01 Feb 2015 20:00:00 GMT",
+      "handle": abcde123,
+      "has_given_consent": true,
+      "is_vpn": false,
+      "last_ip": "1.1.1.0/24",
+      "last_seen": "Wed, 01 Feb 2015 21:00:00 GMT",
+      "registered_date": "Thu, 01 Jan 2015 00:00:00 GMT",
+      "username": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    }
+  ]
+}
+```
+
+## Miscellaneous 
+
+### `GET /set_ip/<ip_address>`
+
+* Set client IP address as `<ip_address>`
+* Requires authentication
+
+```
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/set_ip/1.1.1.1
+
+HTTP/1.0 200 OK
+Content-Length: 549
+Content-Type: text/x-python; charset=utf-8
+Last-Modified: Tue, 02 Sep 2014 03:14:54 GMT
+Cache-Control: public, max-age=43200
+Expires: Tue, 02 Sep 2014 15:16:50 GMT
+ETag: "flask-1409627694.0-549-267654249"
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "status": "success"
+}
+```
+
+### `GET /set_country/<country_code>`
+
+* Set client's [ISO 3166-1](http://en.wikipedia.org/wiki/ISO_3166-1) 2-letter country code as `<country_code>`
+* Requires authentication
+
+```
+➜  ~  curl -u foo:bar -i -H "Content-Type: application/json"  http://127.0.0.1:8082/set_country/US
+
+HTTP/1.0 200 OK
+Content-Length: 549
+Content-Type: text/x-python; charset=utf-8
+Last-Modified: Tue, 02 Sep 2014 03:14:54 GMT
+Cache-Control: public, max-age=43200
+Expires: Tue, 02 Sep 2014 15:16:50 GMT
+ETag: "flask-1409627694.0-549-267654249"
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "status": "success"
+}
+```
+
+### `GET /geolocate/`
+
+* Get client's [ISO 3166-1](http://en.wikipedia.org/wiki/ISO_3166-1) 2-letter country code using their IP address
+
+```
+➜  ~  curl -i -H "Content-Type: application/json"  http://127.0.0.1:8082/geolocate/
+
+HTTP/1.0 200 OK
+Content-Length: 549
+Content-Type: text/x-python; charset=utf-8
+Last-Modified: Tue, 02 Sep 2014 03:14:54 GMT
+Cache-Control: public, max-age=43200
+Expires: Tue, 02 Sep 2014 15:16:50 GMT
+ETag: "flask-1409627694.0-549-267654249"
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "country": "US",
+  "ip": "1.1.1.0/24"
+}
+```
+
+
+### `GET /geolocate/<ip_address>`
+
+* Get client's [ISO 3166-1](http://en.wikipedia.org/wiki/ISO_3166-1) 2-letter country code using the provided IP address <ip_address>`
+
+```
+➜  ~  curl -i -H "Content-Type: application/json"  http://127.0.0.1:8082/geolocate/1.1.1.1
+
+HTTP/1.0 200 OK
+Content-Length: 549
+Content-Type: text/x-python; charset=utf-8
+Last-Modified: Tue, 02 Sep 2014 03:14:54 GMT
+Cache-Control: public, max-age=43200
+Expires: Tue, 02 Sep 2014 15:16:50 GMT
+ETag: "flask-1409627694.0-549-267654249"
+Server: Werkzeug/0.9.6 Python/2.7.5
+Date: Tue, 01 Mar 2015 03:00:00 GMT
+
+{
+  "country": "US",
+  "ip": "1.1.1.0/24"
 }
 ```
